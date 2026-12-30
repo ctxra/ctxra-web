@@ -58,8 +58,18 @@ ctxra-web/
 │  ├─ handoffs.vue            # /handoffs
 │  └─ docs.vue                # /docs
 ├─ server/api/engine.get.ts   # Read-only relay for /health, /metrics, prometheus
-└─ public/favicon.svg
+└─ public/
+   ├─ logo-mark.svg          # Brand mark, currentColor + #10b981 token
+   ├─ logo-mark-dark.svg     # #fafafa + #34d399 for dark surfaces
+   ├─ logo-mark-light.svg    # #09090b + #059669 for light surfaces
+   ├─ favicon.svg            # prefers-color-scheme aware favicon
+   ├─ apple-touch-icon.png   # 180×180 touch icon
+   └─ og.png                 # 1200×630 Open Graph / Twitter card
 ```
+
+### Brand mark
+
+An angular **C** — a bracket opening into a gate — clamping a single emerald token: compressed context leaving the proxy. One geometric silhouette, two shapes (ink + one accent), legible down to 16 px. The C is `currentColor` in the header/footer so it inverts with the theme, and the token switches between `#059669` (light) and `#34d399` (dark).
 
 ## Local development
 
@@ -89,6 +99,9 @@ cd ../ctxra/engine && cargo build --release
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `NUXT_PUBLIC_CTXRA_ENGINE_URL` | `http://localhost:8787` | Engine URL prefilled in the dashboard input and allowed through `/api/engine`. `NUXT_PUBLIC_*` variables are read at runtime in Nuxt 3. |
+| `NUXT_APP_BASE_URL` | `/` | Subpath the site is served from, e.g. `/ctxra-web/` on GitHub Pages. Applied to assets, router links, and `app.head` icon/OG URLs. |
+| `NUXT_PUBLIC_STATIC_DEPLOY` | `false` | Set to `true` for static exports. The dashboard then starts in Demo Data instead of probing `/api/engine`, which does not exist without the Nitro server. |
+| `NUXT_PUBLIC_SITE_URL` | derived from `NUXT_APP_BASE_URL` | Origin (no path) used for absolute `og:image` / `twitter:image` URLs. Defaults to `https://ctxra.github.io` for subpath builds, `http://localhost:3000` for `/`. |
 | `PORT` / `HOST` | `3000` / `0.0.0.0` (Nitro defaults) | Where the built server listens. |
 
 Copy `.env.example` to `.env` to set them locally; `.env` is git-ignored.
@@ -100,6 +113,20 @@ Copy `.env.example` to `.env` to set them locally; `.env` is git-ignored.
 3. Remember that a serverless deployment cannot reach an engine running on your laptop: the dashboard will show Demo Data there. For Live numbers, run this site on the same host or private network as `ctxra proxy`, or point `NUXT_PUBLIC_CTXRA_ENGINE_URL` at an engine reachable from that network.
 
 No GitHub Actions workflow is included; build checks are `npm run build` and `npm run typecheck`.
+
+## Deploying to GitHub Pages
+
+The site is published from the orphan `gh-pages` branch (static files only) at **https://ctxra.github.io/ctxra-web/**.
+
+```bash
+NUXT_APP_BASE_URL=/ctxra-web/ NUXT_PUBLIC_STATIC_DEPLOY=true npx nuxi generate
+# .output/public/ → gh-pages branch (plus an empty .nojekyll file)
+```
+
+- `NUXT_APP_BASE_URL=/ctxra-web/` makes every chunk, font, and public asset resolve under the repo subpath.
+- `NUXT_PUBLIC_STATIC_DEPLOY=true` switches the dashboard to Demo Data with no `/api/engine` requests, since GitHub Pages has no Nitro server.
+- Nuxt prerenders `/`, `/dashboard/`, `/handoffs/`, and `/docs/` to their own `index.html` files, so no SPA rewrite is required.
+- `.nojekyll` keeps Jekyll from touching the `_nuxt/` folder.
 
 ## Notes
 

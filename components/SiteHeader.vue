@@ -25,22 +25,13 @@ function toggleTheme() {
 <template>
   <header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
     <div class="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5 sm:px-8">
-      <NuxtLink to="/" class="flex shrink-0 items-center gap-2.5" aria-label="Ctxra home">
-        <svg
-          class="h-[22px] w-[22px] text-fg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <path d="M8.5 9l2.75 3-2.75 3" />
-          <path d="M13 15h2.75" />
+      <NuxtLink to="/" class="flex shrink-0 items-center gap-2" aria-label="Ctxra home">
+        <!-- logo-mark.svg, inlined so the ink follows currentColor and the token adapts to the theme -->
+        <svg class="h-[22px] w-[22px] text-fg" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M21.1 3H14.2L4.9 12.15V19.85L14.2 29H21.1V23.8H16.204L10.1 17.696V14.304L16.204 8.2H21.1Z" fill="currentColor" />
+          <rect class="fill-[#059669] dark:fill-[#34d399]" x="21.1" y="13" width="6" height="6" rx="1.5" />
         </svg>
-        <span class="text-[15px] font-semibold tracking-tight">ctxra</span>
+        <span class="text-[15px] font-semibold tracking-tight">Ctxra</span>
         <span class="hidden rounded border border-line px-1.5 font-mono text-[10px] leading-[18px] text-fg-3 sm:inline">v0.1</span>
       </NuxtLink>
 

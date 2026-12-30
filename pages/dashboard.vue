@@ -12,9 +12,12 @@ const defaultEngineUrl = (config.public.ctxraEngineUrl as string) || 'http://loc
 type Status = 'connecting' | 'live' | 'fallback' | 'demo'
 type Mode = 'live' | 'demo'
 
+// GitHub Pages and other static exports have no Nitro server, so /api/engine does not exist.
+const isStaticDeploy = config.public.staticDeploy === true
+
 const engineUrl = ref(defaultEngineUrl)
-const mode = ref<Mode>('live')
-const status = ref<Status>('connecting')
+const mode = ref<Mode>(isStaticDeploy ? 'demo' : 'live')
+const status = ref<Status>(isStaticDeploy ? 'demo' : 'connecting')
 const health = ref<CtxraHealth>(clone(DEMO_HEALTH))
 const snapshot = ref<CtxraSnapshot>(clone(DEMO_METRICS))
 const prometheus = ref(DEMO_PROMETHEUS)
@@ -106,7 +109,7 @@ function restart() {
 }
 
 function setMode(next: Mode) {
-  if (mode.value === next) return
+  if (mode.value === next || (isStaticDeploy && next === 'live')) return
   mode.value = next
   restart()
 }
@@ -217,13 +220,16 @@ const isDemo = computed(() => status.value === 'fallback' || status.value === 'd
             spellcheck="false"
             autocomplete="off"
             aria-label="Engine URL"
-            class="h-9 w-full rounded-md border border-line bg-bg pl-11 pr-3 font-mono text-[12.5px] text-fg outline-none transition-colors focus:border-fg-3"
+            :disabled="isStaticDeploy"
+            :title="isStaticDeploy ? 'Static build — there is no server-side engine relay here.' : undefined"
+            class="h-9 w-full rounded-md border border-line bg-bg pl-11 pr-3 font-mono text-[12.5px] text-fg outline-none transition-colors focus:border-fg-3 disabled:cursor-not-allowed disabled:opacity-50"
           >
         </div>
 
         <button
           type="submit"
-          class="h-9 rounded-md border border-line bg-bg px-3 text-[12.5px] font-medium text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg"
+          :disabled="isStaticDeploy"
+          class="h-9 rounded-md border border-line bg-bg px-3 text-[12.5px] font-medium text-fg-2 transition-colors hover:bg-surface-2 hover:text-fg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-bg disabled:hover:text-fg-2"
         >
           Connect
         </button>
@@ -231,7 +237,9 @@ const isDemo = computed(() => status.value === 'fallback' || status.value === 'd
         <div class="flex rounded-md border border-line bg-bg p-0.5" role="group" aria-label="Data source">
           <button
             type="button"
-            class="h-7 rounded px-2.5 text-[12px] font-medium transition-colors"
+            :disabled="isStaticDeploy"
+            :title="isStaticDeploy ? 'Live polling needs the Node server next to a running ctxra proxy.' : undefined"
+            class="h-7 rounded px-2.5 text-[12px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             :class="mode === 'live' ? 'bg-surface-2 text-fg' : 'text-fg-3 hover:text-fg'"
             :aria-pressed="mode === 'live'"
             @click="setMode('live')"
@@ -259,6 +267,9 @@ const isDemo = computed(() => status.value === 'fallback' || status.value === 'd
         <template v-else-if="status === 'connecting'">
           <span>probing {{ engineUrl }}</span>
         </template>
+        <template v-else-if="isStaticDeploy">
+          <span>static build · no engine relay on this host</span>
+        </template>
         <template v-else>
           <span>engine unreachable at {{ engineUrl }}<template v-if="failure && failure !== 'engine unreachable'"> — {{ failure }}</template></span>
         </template>
@@ -281,7 +292,8 @@ const isDemo = computed(() => status.value === 'fallback' || status.value === 'd
       <div class="flex flex-wrap items-center gap-2.5">
         <span class="rounded border border-warn-line bg-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-warn">Demo Data</span>
         <p class="text-[12.5px] leading-relaxed text-fg-2">
-          <template v-if="status === 'fallback'">No engine answered at the URL above, so these are sample numbers from a recorded run of ctxra-engine v0.1.0 — not your traffic.</template>
+          <template v-if="isStaticDeploy">Static build — there is no engine proxy here, so these are sample numbers from a recorded run of ctxra-engine v0.1.0 — not your traffic. Run the site with <code class="font-mono text-[11.5px] text-fg">node .output/server/index.mjs</code> beside <code class="font-mono text-[11.5px] text-fg">ctxra proxy</code> for Live mode.</template>
+          <template v-else-if="status === 'fallback'">No engine answered at the URL above, so these are sample numbers from a recorded run of ctxra-engine v0.1.0 — not your traffic.</template>
           <template v-else>Sample numbers from a recorded run of ctxra-engine v0.1.0 — not your traffic.</template>
         </p>
       </div>

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 useHead({ title: 'Ctxra — Token FinOps for coding agents' })
 
-// Benchmarks: engine/README.md. Test count: ctxra/ctxra main PR #10 (merge bbd3ed2), 100 unit + 21 integration.
+// Benchmarks: engine/README.md. Test count: ctxra/ctxra main PR #17 (merge 70c596f), 119 unit + 24 integration.
 const headlineMetrics = [
   { value: '85.9', unit: 'µs', label: 'Proxy latency', sub: 'avg · loopback · p95 135.4 µs' },
   { value: '19.3k', unit: 'req/s', label: 'Throughput', sub: 'concurrent · c=64 · 2,560 req' },
   { value: '7.0', unit: 'MiB', label: 'Release binary', sub: '7,306,856 bytes · stripped' },
-  { value: '121/121', unit: 'tests', label: 'Test suite', sub: '100 unit · 21 integration' },
+  { value: '143/143', unit: 'tests', label: 'Test suite', sub: '119 unit · 24 integration' },
 ]
 
 const layers = [
@@ -151,7 +151,7 @@ const tiers = [
         </div>
       </div>
       <p class="mt-3 font-mono text-[11px] leading-relaxed text-fg-3">
-        Measured on a 4-vCPU x86_64 Linux container, release build · test suite: ctxra/ctxra main PR #10 (bbd3ed2) · reproduce: <span class="text-fg-2">cargo run --release --example bench_proxy</span>
+        Measured on a 4-vCPU x86_64 Linux container, release build · test suite: ctxra/ctxra main PR #17 (70c596f) · reproduce: <span class="text-fg-2">cargo run --release --example bench_proxy</span>
       </p>
     </section>
 

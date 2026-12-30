@@ -1,0 +1,33 @@
+{
+  "name": "ctxra-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing site, live FinOps console, handoff packet viewer, and docs for Ctxra.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "nuxt": "3.21.11",
+    "vue": "3.5.48",
+    "vue-router": "4.6.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vue-tsc": "3.4.5",
+    "vite": "7.3.8"
+  },
+  "overrides": {
+    "vite": "7.3.8"
+  }
+}

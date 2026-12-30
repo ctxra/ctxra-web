@@ -33,7 +33,7 @@ Because the relay runs on the web server, **Live mode works when the site runs o
 
 ### Measured numbers on the landing page
 
-Only figures verified from the engine's own sources are used: 85.9 µs average sequential loopback latency (p95 135.4 µs), 19.3k req/s at concurrency 64 (2,560 requests), and 7.0 MiB stripped release binary (7,306,856 bytes) from the `engine/README.md` benchmarks measured on a 4-vCPU x86_64 Linux container, plus 112/112 tests (93 unit + 19 integration) from `ctxra/ctxra` `main` PR #5 (merge `c9592c0`).
+Only figures verified from the engine's own sources are used: 85.9 µs average sequential loopback latency (p95 135.4 µs), 19.3k req/s at concurrency 64 (2,560 requests), and 7.0 MiB stripped release binary (7,306,856 bytes) from the `engine/README.md` benchmarks measured on a 4-vCPU x86_64 Linux container, plus 121/121 tests (100 unit + 21 integration) from `ctxra/ctxra` `main` PR #10 (merge `bbd3ed2`).
 
 ## Project structure
 

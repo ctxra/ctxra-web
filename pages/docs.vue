@@ -205,7 +205,11 @@ const openCore = [
           <CodeBlock class="mt-3" title="shell" :code="quickstart" />
 
           <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
-            For any other agent that lets you set the API address, point its base URL at the proxy.
+            Claude Code turns Remote Control off while it uses another API address. <code class="font-mono text-[12px] text-fg">ctxra disconnect claude</code> brings it back.
+          </p>
+
+          <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
+            For another client that lets you set the API address, point its base URL at the proxy. So far only Claude Code has been tested; Codex and Cursor have not.
           </p>
           <CodeBlock class="mt-3" title="shell" :code="otherAgents" />
 

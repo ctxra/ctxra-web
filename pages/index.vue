@@ -104,7 +104,7 @@ const tiers = [
         </h1>
 
         <p class="mt-5 max-w-xl text-[15px] leading-relaxed text-fg-2 sm:text-base">
-          See and cap what Claude Code, Cursor, and Codex spend. One local proxy in front of Anthropic and OpenAI — no cloud, no account, no telemetry.
+          See and cap what Claude Code spends. One local proxy in front of the API — no cloud, no account, no telemetry.
         </p>
 
         <div class="mt-8 flex max-w-[800px] items-center gap-3 rounded-lg border border-line bg-surface pl-4 pr-1.5">

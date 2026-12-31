@@ -1,13 +1,16 @@
 <script setup lang="ts">
 useHead({ title: 'Ctxra — Token FinOps for coding agents' })
 
-// Benchmarks: engine/README.md. Test count: ctxra/ctxra main PR #28 (merge ee9ef82, v0.1.3), 124 unit + 25 integration.
+// Latency: ctxra/ctxra BENCHMARKS.md (real sessions replayed). Throughput: engine/README.md.
+// Binary: the three v0.1.3 release files, 6,105,968 to 7,792,152 bytes. Test count: ctxra/ctxra main PR #28 (merge ee9ef82, v0.1.3), 124 unit + 25 integration.
 const headlineMetrics = [
-  { value: '85.9', unit: 'µs', label: 'Proxy latency', sub: 'avg · loopback · p95 135.4 µs' },
-  { value: '19.3k', unit: 'req/s', label: 'Throughput', sub: 'concurrent · c=64 · 2,560 req' },
-  { value: '7.0', unit: 'MiB', label: 'Release binary', sub: '7,306,856 bytes · stripped' },
+  { value: '2.10', unit: 'ms', label: 'Added per request', sub: 'p50 · 820 replayed requests · p99 5.79 ms' },
+  { value: '19.3k', unit: 'req/s', label: 'Throughput', sub: 'loopback · ~250-byte bodies · c=64' },
+  { value: '5.8–7.4', unit: 'MiB', label: 'Release binary', sub: 'v0.1.3 · macOS arm64 to Linux x64' },
   { value: '149/149', unit: 'tests', label: 'Test suite', sub: '124 unit · 25 integration' },
 ]
+
+const installCmd = 'curl -fsSL https://raw.githubusercontent.com/ctxra/ctxra/main/scripts/install.sh | sh'
 
 const layers = [
   {
@@ -35,11 +38,11 @@ const layers = [
   {
     letter: 'B',
     title: 'Secret Guard',
-    desc: 'Every handoff packet is redacted before it is written. Eleven credential families — API keys, JWTs, Bearer headers, PEM keys, .env values.',
+    desc: 'Every handoff packet is redacted before it is written. The proxy can also check requests for credentials and block clearly recognizable keys — off until you turn it on.',
     specs: [
       { k: 'patterns', v: '11 regex families' },
-      { k: 'ops', v: 'scan · redact · restore' },
-      { k: 'scope', v: 'packets, before disk' },
+      { k: 'requests', v: 'off · warn · block' },
+      { k: 'packets', v: 'masked before disk' },
     ],
     link: { to: '/docs', label: 'Read the spec →', external: false },
   },
@@ -104,12 +107,12 @@ const tiers = [
           See and cap what Claude Code, Cursor, and Codex spend. One local proxy in front of Anthropic and OpenAI — no cloud, no account, no telemetry.
         </p>
 
-        <div class="mt-8 flex max-w-[440px] items-center gap-3 rounded-lg border border-line bg-surface pl-4 pr-1.5">
+        <div class="mt-8 flex max-w-[800px] items-center gap-3 rounded-lg border border-line bg-surface pl-4 pr-1.5">
           <span class="select-none font-mono text-[13px] text-fg-3" aria-hidden="true">$</span>
-          <code class="flex-1 truncate py-2.5 font-mono text-[13px] text-fg">ctxra proxy</code>
-          <CopyButton text="ctxra proxy" />
+          <code class="flex-1 truncate py-2.5 font-mono text-[13px] text-fg">{{ installCmd }}</code>
+          <CopyButton :text="installCmd" />
         </div>
-        <p class="mt-2.5 font-mono text-[11px] text-fg-3">listens on 127.0.0.1:8787 · one static binary</p>
+        <p class="mt-2.5 font-mono text-[11px] text-fg-3">macOS and Linux x64 · then run <span class="text-fg-2">ctxra audit</span> to see what your last 30 days cost</p>
 
         <div class="mt-7 flex flex-wrap items-center gap-3">
           <NuxtLink
@@ -151,7 +154,7 @@ const tiers = [
         </div>
       </div>
       <p class="mt-3 font-mono text-[11px] leading-relaxed text-fg-3">
-        Measured on a 4-vCPU x86_64 Linux container, release build · test suite: ctxra/ctxra main PR #28 (ee9ef82) · reproduce: <span class="text-fg-2">cargo run --release --example bench_proxy</span>
+        Latency: one developer's five Claude Code sessions replayed on an Apple M5 against a local stand-in provider, 2026-12-30. Throughput: v0.1.0 on a 4-vCPU Linux container. Test suite: v0.1.3 (ee9ef82). Conditions and commands: <a href="https://github.com/ctxra/ctxra/blob/main/BENCHMARKS.md" target="_blank" rel="noopener noreferrer" class="text-fg-2 underline decoration-line-strong underline-offset-2 hover:text-fg">BENCHMARKS.md</a>
       </p>
     </section>
 

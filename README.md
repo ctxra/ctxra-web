@@ -8,7 +8,7 @@ Built with **Nuxt 3** (Vue 3 + TypeScript) and **Tailwind CSS v4**. Fonts (Inter
 
 | Route | What it is |
 | --- | --- |
-| `/` | Landing page: hero with `ctxra proxy` copy command, measured engine metrics strip, the `A · C · B` wedge (Token FinOps → Session Handoff → Secret Guard), pricing summary. |
+| `/` | Landing page: hero with the install command to copy, measured engine metrics strip, the `A · C · B` wedge (Token FinOps → Session Handoff → Secret Guard), pricing summary. |
 | `/dashboard` | FinOps console. Polls a running engine's `GET /health`, `GET /metrics`, and `GET /metrics?format=prometheus` every 2 s. Shows KPI cards (Requests, Spend USD, Cache Hit Ratio, Duplicate Tokens, Blocked Loops), budget-cap progress bars with the `allow` / `warn` / `block` verdict, a per-model table, and a copyable Prometheus / JSON preview. Falls back to a clearly labelled **Demo Data** snapshot when no engine answers (or when **Demo** is selected). |
 | `/handoffs` | `handoff/v1` packet viewer. Paste or edit a packet JSON; it is validated on every keystroke (required fields, schema version, token budget) and rendered as the Markdown the next agent reads, with copy buttons for raw Markdown. Validation, token estimation, and Markdown output mirror `engine/src/handoff.rs`. |
 | `/docs` | Quickstart, configuration (`.ctxra/config.json` + `CTXRA_*` env vars), endpoint and header reference, `handoff/v1` schema, CLI, and the open-core boundary. |
@@ -33,7 +33,7 @@ Because the relay runs on the web server, **Live mode works when the site runs o
 
 ### Measured numbers on the landing page
 
-Only figures verified from the engine's own sources are used: 85.9 µs average sequential loopback latency (p95 135.4 µs), 19.3k req/s at concurrency 64 (2,560 requests), and 7.0 MiB stripped release binary (7,306,856 bytes) from the `engine/README.md` benchmarks measured on a 4-vCPU x86_64 Linux container, plus 149/149 tests (124 unit + 25 integration) from `ctxra/ctxra` `main` PR #28 (merge `ee9ef82`, v0.1.3).
+Only figures verified from the engine's own sources are used: 2.10 ms added per request at p50 (p99 5.79 ms, 820 real requests replayed on an Apple M5) from `BENCHMARKS.md`; 19.3k req/s at concurrency 64 (2,560 loopback requests) from `engine/README.md`, measured with v0.1.0 on a 4-vCPU x86_64 Linux container; 5.8–7.4 MiB binaries, the smallest and largest of the three v0.1.3 release files (6,105,968 to 7,792,152 bytes); and 149/149 tests (124 unit + 25 integration) from `ctxra/ctxra` `main` PR #28 (merge `ee9ef82`, v0.1.3).
 
 ## Project structure
 

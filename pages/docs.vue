@@ -11,23 +11,27 @@ const toc = [
   { id: 'open-core', label: 'Open-core boundary' },
 ]
 
-const quickstart = `cd engine
-cargo build --release
-./target/release/ctxra init          # writes .ctxra/config.json
-./target/release/ctxra proxy         # 127.0.0.1:8787
+const installCmd = 'curl -fsSL https://raw.githubusercontent.com/ctxra/ctxra/main/scripts/install.sh | sh'
 
-# point an agent at the proxy
-export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
+const auditCmd = 'ctxra audit'
+
+const quickstart = `ctxra init                   # caps and prices, and what your last 30 days cost
+ctxra proxy &                # listens on 127.0.0.1:8787
+ctxra connect claude         # once; undo with: ctxra disconnect claude
+claude                       # work as usual, then: ctxra metrics`
+
+const otherAgents = `export ANTHROPIC_BASE_URL=http://127.0.0.1:8787
 export OPENAI_BASE_URL=http://127.0.0.1:8787/v1   # with --upstream https://api.openai.com`
 
-const metricsCmd = `./target/release/ctxra metrics             # live proxy report, or the local ledger
-./target/release/ctxra metrics --json      # machine-readable snapshot
-./target/release/ctxra metrics --prometheus`
+const metricsCmd = `ctxra metrics                # live proxy report, or the local ledger
+ctxra metrics --json         # machine-readable snapshot
+ctxra metrics --prometheus`
 
-const handoffCmd = `./target/release/ctxra handoff create --file handoff.json
+const handoffCmd = `ctxra handoff auto                       # draft one from this folder's latest Claude Code log
+ctxra handoff create --file handoff.json
 # saved ho_20261230_c8e6d8 · 430/2000 tokens · handoffs.jsonl
-./target/release/ctxra handoff show latest --format md
-./target/release/ctxra handoff validate packet.json`
+ctxra handoff show latest --format md
+ctxra handoff validate packet.json`
 
 const configJson = `{
   "dataDir": ".ctxra",
@@ -51,6 +55,15 @@ const configJson = `{
     "repeatThreshold": 3,
     "blockThreshold": 5,
     "minStepChars": 24
+  },
+  "idleGuard": {
+    "enabled": true,
+    "warnAfterMinutes": 50,
+    "minExtraUsd": 1,
+    "pauseOnExpired": false
+  },
+  "secretGuard": {
+    "mode": "off"
   }
 }`
 
@@ -58,6 +71,7 @@ const blockedResponse = `HTTP/1.1 429 Too Many Requests
 x-ctxra-action: block
 x-ctxra-reasons: daily_usd_cap
 retry-after: 60
+x-should-retry: false
 
 {"type":"error","error":{"type":"ctxra_blocked",
  "message":"Ctxra blocked this request: daily USD cap reached: ..."}}`
@@ -96,6 +110,9 @@ const responseHeaders = [
   { name: 'x-ctxra-cost-usd', note: 'Recorded cost of this request in USD (6 decimals).' },
   { name: 'x-ctxra-cache-hit-ratio', note: 'Prompt-cache hit ratio when the provider reported cache fields.' },
   { name: 'x-ctxra-budget-action', note: 'Budget verdict in effect after the request was recorded.' },
+  { name: 'x-ctxra-cache-ttl-warn', note: 'Set when a session continues after its prompt cache expired.' },
+  { name: 'x-ctxra-secret-guard', note: 'Names the rule when secretGuard found a credential in the request.' },
+  { name: 'x-should-retry', note: 'false on a block, so the agent shows the message at once instead of retrying.' },
   { name: 'retry-after', note: 'On a 429 block: 10 (loop guard) or 60 seconds (cap).' },
 ]
 
@@ -116,9 +133,13 @@ const handoffFields = [
 ]
 
 const cli = [
-  { command: 'ctxra init', note: 'Write .ctxra/config.json with default budgets, loop guard, and price table. --force, --config <path>.' },
+  { command: 'ctxra init', note: 'Write .ctxra/config.json with default budgets, loop guard, and price table, then sum up your last 30 days. --force, --config <path>.' },
+  { command: 'ctxra audit', note: 'What your Claude Code sessions cost in the last 30 days, from the logs on this computer. Calls no API, prints totals only. --json, --apply-caps, --config <path>.' },
+  { command: 'ctxra connect claude', note: 'Back up the Claude Code user settings, then add the proxy address and one hook that stops a prompt with a message when the proxy is off. --config <path>.' },
+  { command: 'ctxra disconnect claude', note: 'Put those settings back. If you changed them since, only the proxy address and the hook are removed.' },
   { command: 'ctxra proxy', note: 'Start the metering proxy on 127.0.0.1:8787. --port, --host, --upstream, --data-dir, --daily-usd, --monthly-usd, --daily-tokens, --monthly-tokens, --warn-ratio, --quiet.' },
   { command: 'ctxra metrics', note: 'Live proxy report, or the local ledger offline. --url, --json, --prometheus.' },
+  { command: 'ctxra handoff auto', note: 'Draft a packet from a Claude Code session log on this computer, without calling a model. --session <id|latest>.' },
   { command: 'ctxra handoff create', note: 'Validate, mask secrets, and store a packet. --file, --goal, --from, --to, --limit, --format md|json, --allow-over-budget, --no-redact.' },
   { command: 'ctxra handoff show [id|latest]', note: 'Render a stored packet as Markdown or JSON. --format, --out <file>.' },
   { command: 'ctxra handoff list', note: 'List stored packets. --limit, --json.' },
@@ -128,7 +149,7 @@ const cli = [
 const openCore = [
   { capability: 'Local proxy, budget caps, loop guard, cache / duplication metrics', oss: true, cloud: true },
   { capability: 'Handoff packets + JSONL store', oss: true, cloud: true },
-  { capability: 'Basic regex secret masking', oss: true, cloud: true },
+  { capability: 'Basic regex secret masking and request check', oss: true, cloud: true },
   { capability: 'PolicyGate / SecretGuard interfaces', oss: true, cloud: true },
   { capability: 'Multi-user team sync, shared dashboards', oss: false, cloud: true },
   { capability: 'RBAC, default-deny tool gates, per-agent quotas', oss: false, cloud: true },
@@ -140,7 +161,7 @@ const openCore = [
 <template>
   <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
     <header class="max-w-2xl border-b border-line pb-8">
-      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.0</p>
+      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.3</p>
       <h1 class="mt-3 text-[22px] font-semibold tracking-tight text-fg sm:text-2xl">Documentation</h1>
       <p class="mt-2 text-[13px] leading-relaxed text-fg-2">
         Quickstart, configuration, and the HTTP surface of the Ctxra engine. Everything on this page is the open Apache-2.0 core.
@@ -169,9 +190,24 @@ const openCore = [
         <section id="quickstart" class="scroll-mt-24">
           <h2 class="text-[18px] font-semibold tracking-tight text-fg">Quickstart</h2>
           <p class="mt-1.5 text-[13px] leading-relaxed text-fg-2">
-            The engine is a single Rust binary (tokio + axum). Build it, start the proxy, and point your agent's base URL at it.
+            Ctxra is one Rust binary for macOS (Apple silicon, Intel) and Linux x64 (glibc 2.35+). The script checks the download's checksum and installs the latest release to <code class="font-mono text-[12px] text-fg">~/.local/bin</code>. Homebrew and source builds are in the <a href="https://github.com/ctxra/ctxra#other-ways-to-install" target="_blank" rel="noopener noreferrer" class="text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg">README</a>.
           </p>
-          <CodeBlock class="mt-4" title="shell" :code="quickstart" />
+          <CodeBlock class="mt-4" title="shell" :code="installCmd" />
+
+          <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
+            See what your Claude Code sessions already cost. This reads the logs on your computer, calls no API, and prints totals only.
+          </p>
+          <CodeBlock class="mt-3" title="shell" :code="auditCmd" />
+
+          <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
+            Then meter and cap new work.
+          </p>
+          <CodeBlock class="mt-3" title="shell" :code="quickstart" />
+
+          <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
+            For any other agent that lets you set the API address, point its base URL at the proxy.
+          </p>
+          <CodeBlock class="mt-3" title="shell" :code="otherAgents" />
 
           <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
             Inspect spend from the CLI, or open the <NuxtLink to="/dashboard" class="text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg">dashboard</NuxtLink> for the same numbers over HTTP.
@@ -191,6 +227,13 @@ const openCore = [
             Precedence: defaults &lt; <code class="font-mono text-[12px] text-fg">.ctxra/config.json</code> &lt; <code class="font-mono text-[12px] text-fg">CTXRA_*</code> environment variables &lt; CLI flags. Every key is optional.
           </p>
           <CodeBlock class="mt-4" title=".ctxra/config.json" :code="configJson" />
+
+          <p class="mt-4 text-[13px] leading-relaxed text-fg-2">
+            <code class="font-mono text-[12px] text-fg">idleGuard</code> warns when a session continues after its prompt cache expired. With <code class="font-mono text-[12px] text-fg">pauseOnExpired: true</code> it stops the first late request once and shows the cost; sending again continues.
+          </p>
+          <p class="mt-3 text-[13px] leading-relaxed text-fg-2">
+            <code class="font-mono text-[12px] text-fg">secretGuard</code> checks requests for credentials and is off by default. <code class="font-mono text-[12px] text-fg">warn</code> lets the request through and names the rule; <code class="font-mono text-[12px] text-fg">block</code> answers <code class="font-mono text-[12px] text-fg">403</code> to clearly recognizable keys and only warns on looser matches. It does not find every secret.
+          </p>
 
           <div class="mt-6 overflow-hidden overflow-x-auto rounded-lg border border-line">
             <table class="w-full min-w-[560px] text-left text-[12.5px]">
@@ -266,7 +309,7 @@ const openCore = [
           </div>
 
           <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
-            A blocked request never reaches the provider — the proxy returns <code class="font-mono text-[12px] text-fg">429</code> with <code class="font-mono text-[12px] text-fg">error.type = "ctxra_blocked"</code>.
+            A request over a cap or stuck in a loop never reaches the provider — the proxy returns <code class="font-mono text-[12px] text-fg">429</code> with <code class="font-mono text-[12px] text-fg">error.type = "ctxra_blocked"</code>.
           </p>
           <CodeBlock class="mt-3" title="HTTP · blocked request" :code="blockedResponse" />
         </section>
@@ -307,7 +350,7 @@ const openCore = [
         <!-- CLI -->
         <section id="cli" class="scroll-mt-24">
           <h2 class="text-[18px] font-semibold tracking-tight text-fg">CLI</h2>
-          <p class="mt-1.5 text-[13px] leading-relaxed text-fg-2">Four commands cover the whole surface.</p>
+          <p class="mt-1.5 text-[13px] leading-relaxed text-fg-2">Run <code class="font-mono text-[12px] text-fg">ctxra &lt;command&gt; --help</code> for every option.</p>
           <dl class="mt-4 divide-y divide-line overflow-hidden rounded-lg border border-line">
             <div v-for="item in cli" :key="item.command" class="grid gap-1 px-3.5 py-3 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-4">
               <dt class="font-mono text-[11.5px] text-fg">{{ item.command }}</dt>
@@ -345,7 +388,7 @@ const openCore = [
             </table>
           </div>
           <p class="mt-4 font-mono text-[11px] leading-relaxed text-fg-3">
-            Source: github.com/ctxra/ctxra · engine benchmarks in engine/README.md · site source: github.com/ctxra/ctxra-web
+            Source: github.com/ctxra/ctxra · benchmarks in BENCHMARKS.md and engine/README.md · site source: github.com/ctxra/ctxra-web
           </p>
         </section>
       </div>

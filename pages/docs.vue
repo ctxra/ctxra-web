@@ -60,7 +60,8 @@ const configJson = `{
     "enabled": true,
     "warnAfterMinutes": 50,
     "minExtraUsd": 1,
-    "pauseOnExpired": false
+    "pauseOnExpired": false,
+    "autoHandoff": false
   },
   "secretGuard": {
     "mode": "off"
@@ -137,7 +138,7 @@ const cli = [
   { command: 'ctxra audit', note: 'What your Claude Code sessions cost in the last 30 days, from the logs on this computer. Calls no API, prints totals only. --json, --share, --apply-caps, --config <path>. --share prints four anonymous lines with no paths or session ids.' },
   { command: 'ctxra connect claude', note: 'Back up the Claude Code user settings, then add the proxy address and one hook that stops a prompt with a message when the proxy is off. --config <path>.' },
   { command: 'ctxra disconnect claude', note: 'Put those settings back. If you changed them since, only the proxy address and the hook are removed.' },
-  { command: 'ctxra proxy', note: 'Start the metering proxy on 127.0.0.1:8787. --port, --host, --upstream, --data-dir, --daily-usd, --monthly-usd, --daily-tokens, --monthly-tokens, --warn-ratio, --quiet.' },
+  { command: 'ctxra proxy', note: 'Start the metering proxy on 127.0.0.1:8787. --port, --host, --upstream, --data-dir, --daily-usd, --monthly-usd, --daily-tokens, --monthly-tokens, --warn-ratio, --auto-handoff, --quiet.' },
   { command: 'ctxra metrics', note: 'Live proxy report, or the local ledger offline. --url, --json, --prometheus.' },
   { command: 'ctxra handoff auto', note: 'Draft a packet from a Claude Code session log on this computer, without calling a model. --session <id|latest>.' },
   { command: 'ctxra handoff create', note: 'Validate, mask secrets, and store a packet. --file, --goal, --from, --to, --limit, --format md|json, --allow-over-budget, --no-redact.' },
@@ -161,7 +162,7 @@ const openCore = [
 <template>
   <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
     <header class="max-w-2xl border-b border-line pb-8">
-      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.4</p>
+      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.5</p>
       <h1 class="mt-3 text-[22px] font-semibold tracking-tight text-fg sm:text-2xl">Documentation</h1>
       <p class="mt-2 text-[13px] leading-relaxed text-fg-2">
         Quickstart, configuration, and the HTTP surface of the Ctxra engine. Everything on this page is the open Apache-2.0 core.
@@ -233,7 +234,7 @@ const openCore = [
           <CodeBlock class="mt-4" title=".ctxra/config.json" :code="configJson" />
 
           <p class="mt-4 text-[13px] leading-relaxed text-fg-2">
-            <code class="font-mono text-[12px] text-fg">idleGuard</code> warns when a session continues after its prompt cache expired. With <code class="font-mono text-[12px] text-fg">pauseOnExpired: true</code> it stops the first late request once and shows the cost; sending again continues.
+            <code class="font-mono text-[12px] text-fg">idleGuard</code> warns when a session continues after its prompt cache expired. With <code class="font-mono text-[12px] text-fg">pauseOnExpired: true</code> it stops the first late request once and shows the cost; sending again continues. <code class="font-mono text-[12px] text-fg">ctxra proxy --auto-handoff</code> (or <code class="font-mono text-[12px] text-fg">autoHandoff: true</code>) pauses the same way with a handoff packet already drafted from the local session log, without calling a model, and shows one command that starts a new session with it. Both are off by default.
           </p>
           <p class="mt-3 text-[13px] leading-relaxed text-fg-2">
             <code class="font-mono text-[12px] text-fg">secretGuard</code> checks requests for credentials and is off by default. <code class="font-mono text-[12px] text-fg">warn</code> lets the request through and names the rule; <code class="font-mono text-[12px] text-fg">block</code> answers <code class="font-mono text-[12px] text-fg">403</code> to clearly recognizable keys and only warns on looser matches. It does not find every secret.

@@ -2,12 +2,12 @@
 useHead({ title: 'Ctxra — Token FinOps for coding agents' })
 
 // Latency: ctxra/ctxra BENCHMARKS.md (real sessions replayed). Throughput: engine/README.md.
-// Binary: the three v0.1.3 release files, 6,105,968 to 7,792,152 bytes. Test count: ctxra/ctxra main PR #28 (merge ee9ef82, v0.1.3), 124 unit + 25 integration.
+// Binary: the three v0.1.4 release files, 6,105,984 to 7,794,456 bytes. Test count: ctxra/ctxra main PR #36 (merge df3b7b0, v0.1.4), 127 unit + 25 integration.
 const headlineMetrics = [
   { value: '2.10', unit: 'ms', label: 'Added per request', sub: 'p50 · 820 replayed requests · p99 5.79 ms' },
   { value: '19.3k', unit: 'req/s', label: 'Throughput', sub: 'loopback · ~250-byte bodies · c=64' },
-  { value: '5.8–7.4', unit: 'MiB', label: 'Release binary', sub: 'v0.1.3 · macOS arm64 to Linux x64' },
-  { value: '149/149', unit: 'tests', label: 'Test suite', sub: '124 unit · 25 integration' },
+  { value: '5.8–7.4', unit: 'MiB', label: 'Release binary', sub: 'v0.1.4 · macOS arm64 to Linux x64' },
+  { value: '152/152', unit: 'tests', label: 'Test suite', sub: '127 unit · 25 integration' },
 ]
 
 const installCmd = 'curl -fsSL https://raw.githubusercontent.com/ctxra/ctxra/main/scripts/install.sh | sh'
@@ -154,7 +154,7 @@ const tiers = [
         </div>
       </div>
       <p class="mt-3 font-mono text-[11px] leading-relaxed text-fg-3">
-        Latency: one developer's five Claude Code sessions replayed on an Apple M5 against a local stand-in provider, 2026-12-30. Throughput: v0.1.0 on a 4-vCPU Linux container. Test suite: v0.1.3 (ee9ef82). Conditions and commands: <a href="https://github.com/ctxra/ctxra/blob/main/BENCHMARKS.md" target="_blank" rel="noopener noreferrer" class="text-fg-2 underline decoration-line-strong underline-offset-2 hover:text-fg">BENCHMARKS.md</a>
+        Latency: one developer's five Claude Code sessions replayed on an Apple M5 against a local stand-in provider, 2026-12-30. Throughput: v0.1.0 on a 4-vCPU Linux container. Test suite: v0.1.4 (df3b7b0). Conditions and commands: <a href="https://github.com/ctxra/ctxra/blob/main/BENCHMARKS.md" target="_blank" rel="noopener noreferrer" class="text-fg-2 underline decoration-line-strong underline-offset-2 hover:text-fg">BENCHMARKS.md</a>
       </p>
     </section>
 

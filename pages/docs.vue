@@ -134,7 +134,7 @@ const handoffFields = [
 
 const cli = [
   { command: 'ctxra init', note: 'Write .ctxra/config.json with default budgets, loop guard, and price table, then sum up your last 30 days. --force, --config <path>.' },
-  { command: 'ctxra audit', note: 'What your Claude Code sessions cost in the last 30 days, from the logs on this computer. Calls no API, prints totals only. --json, --apply-caps, --config <path>.' },
+  { command: 'ctxra audit', note: 'What your Claude Code sessions cost in the last 30 days, from the logs on this computer. Calls no API, prints totals only. --json, --share, --apply-caps, --config <path>. --share prints four anonymous lines with no paths or session ids.' },
   { command: 'ctxra connect claude', note: 'Back up the Claude Code user settings, then add the proxy address and one hook that stops a prompt with a message when the proxy is off. --config <path>.' },
   { command: 'ctxra disconnect claude', note: 'Put those settings back. If you changed them since, only the proxy address and the hook are removed.' },
   { command: 'ctxra proxy', note: 'Start the metering proxy on 127.0.0.1:8787. --port, --host, --upstream, --data-dir, --daily-usd, --monthly-usd, --daily-tokens, --monthly-tokens, --warn-ratio, --quiet.' },
@@ -161,7 +161,7 @@ const openCore = [
 <template>
   <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
     <header class="max-w-2xl border-b border-line pb-8">
-      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.3</p>
+      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.4</p>
       <h1 class="mt-3 text-[22px] font-semibold tracking-tight text-fg sm:text-2xl">Documentation</h1>
       <p class="mt-2 text-[13px] leading-relaxed text-fg-2">
         Quickstart, configuration, and the HTTP surface of the Ctxra engine. Everything on this page is the open Apache-2.0 core.

@@ -137,3 +137,5 @@ NUXT_APP_BASE_URL=/ctxra-web/ NUXT_PUBLIC_STATIC_DEPLOY=true npx nuxi generate
 ## License
 
 Apache-2.0
+
+Not affiliated with Anthropic or OpenAI.

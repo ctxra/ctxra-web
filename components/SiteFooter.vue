@@ -13,6 +13,7 @@
         <span>Apache-2.0 core</span>
         <span aria-hidden="true">·</span>
         <span>no cloud · no account · no telemetry</span>
+        <span class="w-full">Not affiliated with Anthropic or OpenAI.</span>
       </p>
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-1 text-[12px] text-fg-3" aria-label="Footer">
         <NuxtLink to="/dashboard" class="transition-colors hover:text-fg">Dashboard</NuxtLink>

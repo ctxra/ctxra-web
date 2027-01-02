@@ -33,7 +33,7 @@ Because the relay runs on the web server, **Live mode works when the site runs o
 
 ### Measured numbers on the landing page
 
-Only figures verified from the engine's own sources are used: 2.10 ms added per request at p50 (p99 5.79 ms, 820 real requests replayed on an Apple M5) from `BENCHMARKS.md`; 19.3k req/s at concurrency 64 (2,560 loopback requests) from `engine/README.md`, measured with v0.1.0 on a 4-vCPU x86_64 Linux container; 5.9–7.5 MiB binaries, the smallest and largest of the three v0.1.5 release files (6,139,328 to 7,824,888 bytes); and 160/160 tests (132 unit + 28 integration) from `ctxra/ctxra` `main` PR #41 (merge `55b60c5`, v0.1.5).
+Only figures verified from the engine's own sources are used: 2.10 ms added per request at p50 (p99 5.79 ms, 820 real requests replayed on an Apple M5) from `BENCHMARKS.md`; 19.3k req/s at concurrency 64 (2,560 loopback requests) from `engine/README.md`, measured with v0.1.0 on a 4-vCPU x86_64 Linux container; 5.9–7.5 MiB binaries, the smallest and largest of the three v0.1.7 release files (6,156,496 to 7,861,568 bytes); and 170/170 tests (142 unit + 28 integration) from `ctxra/ctxra` `main` PR #49 (merge `882400b`, v0.1.7).
 
 ## Project structure
 

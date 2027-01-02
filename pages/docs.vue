@@ -136,10 +136,10 @@ const handoffFields = [
 const cli = [
   { command: 'ctxra init', note: 'Write .ctxra/config.json with default budgets, loop guard, and price table, then sum up your last 30 days. --force, --config <path>.' },
   { command: 'ctxra audit', note: 'What your Claude Code sessions cost in the last 30 days, from the logs on this computer. Calls no API, prints totals only. --json, --share, --apply-caps, --config <path>. --share prints four anonymous lines with no paths or session ids.' },
-  { command: 'ctxra connect claude', note: 'Back up the Claude Code user settings, then add the proxy address and one hook that stops a prompt with a message when the proxy is off. --config <path>.' },
-  { command: 'ctxra disconnect claude', note: 'Put those settings back. If you changed them since, only the proxy address and the hook are removed.' },
+  { command: 'ctxra connect claude', note: 'Back up the Claude Code user settings, then add the proxy address and one hook that stops a prompt with a message when the proxy is off. Start the proxy first: without an answer from it nothing is changed. --config <path>.' },
+  { command: 'ctxra disconnect claude', note: 'Put those settings back. If you changed them since, only the proxy address and the hook are removed. Takes about ten seconds, so open sessions can move back too.' },
   { command: 'ctxra proxy', note: 'Start the metering proxy on 127.0.0.1:8787. --port, --host, --upstream, --data-dir, --daily-usd, --monthly-usd, --daily-tokens, --monthly-tokens, --warn-ratio, --auto-handoff, --quiet.' },
-  { command: 'ctxra metrics', note: 'Live proxy report, or the local ledger offline. --url, --json, --prometheus.' },
+  { command: 'ctxra metrics', note: 'Live proxy report, or the local ledger offline. Bars and colors on a terminal; NO_COLOR turns colors off. --url, --json, --prometheus.' },
   { command: 'ctxra handoff auto', note: 'Draft a packet from a Claude Code session log on this computer, without calling a model. --session <id|latest>.' },
   { command: 'ctxra handoff create', note: 'Validate, mask secrets, and store a packet. --file, --goal, --from, --to, --limit, --format md|json, --allow-over-budget, --no-redact.' },
   { command: 'ctxra handoff show [id|latest]', note: 'Render a stored packet as Markdown or JSON. --format, --out <file>.' },
@@ -162,7 +162,7 @@ const openCore = [
 <template>
   <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12">
     <header class="max-w-2xl border-b border-line pb-8">
-      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.5</p>
+      <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-3">Reference · v0.1.7</p>
       <h1 class="mt-3 text-[22px] font-semibold tracking-tight text-fg sm:text-2xl">Documentation</h1>
       <p class="mt-2 text-[13px] leading-relaxed text-fg-2">
         Quickstart, configuration, and the HTTP surface of the Ctxra engine. Everything on this page is the open Apache-2.0 core.
@@ -207,6 +207,10 @@ const openCore = [
 
           <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
             Claude Code turns Remote Control off while it uses another API address. <code class="font-mono text-[12px] text-fg">ctxra disconnect claude</code> brings it back.
+          </p>
+
+          <p class="mt-3 text-[13px] leading-relaxed text-fg-2">
+            While Claude Code is connected, every open session goes through the proxy and loses its connection when the proxy stops. Run <code class="font-mono text-[12px] text-fg">ctxra disconnect claude</code> before you stop it.
           </p>
 
           <p class="mt-6 text-[13px] leading-relaxed text-fg-2">
